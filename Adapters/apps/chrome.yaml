@@ -1,0 +1,126 @@
+name: chrome
+version: "1.0"
+description: "Google Chrome browser"
+
+match:
+  class_name: Chrome_WidgetWin_1
+
+tools:
+  get_url:
+    description: "Get the current URL from the address bar"
+    query:
+      type: Edit
+      name: "Address and search bar"
+    fallback_query:
+      type: Edit
+      class_name: "OmniboxViewViews"
+    map:
+      url: $value
+
+  get_page_title:
+    description: "Get the active tab's title and selected state"
+    query:
+      type: TabItem
+      scope: descendants
+    select: first
+    map:
+      title: $name
+      selected: $is_selected
+
+  get_tabs:
+    description: "List all open tabs with title and selected state"
+    query:
+      type: TabItem
+      scope: descendants
+    select: all
+    map:
+      title: $name
+      selected: $is_selected
+
+  navigate:
+    description: "Navigate to a URL in the current tab"
+    args:
+      - name: url
+        description: "URL to navigate to"
+        required: true
+    steps:
+      - find:
+          type: Edit
+          name: "Address and search bar"
+        fallback:
+          type: Edit
+          class_name: "OmniboxViewViews"
+        as: address_bar
+        action: click
+      - as: address_bar
+        action: set_text
+        value: "{{args.url}}"
+      - action: press_keys
+        value: "Enter"
+
+  new_tab:
+    description: "Open a new tab"
+    steps:
+      - action: press_keys
+        value: "Ctrl+T"
+
+  close_tab:
+    description: "Close the current tab"
+    steps:
+      - action: press_keys
+        value: "Ctrl+W"
+
+  go_back:
+    description: "Go back in browser history"
+    steps:
+      - action: press_keys
+        value: "Alt+Left"
+
+  go_forward:
+    description: "Go forward in browser history"
+    steps:
+      - action: press_keys
+        value: "Alt+Right"
+
+  refresh:
+    description: "Refresh the current page"
+    steps:
+      - action: press_keys
+        value: "F5"
+
+  find_on_page:
+    description: "Open find bar and search on page"
+    args:
+      - name: query
+        description: "Search query"
+        required: true
+    steps:
+      - action: press_keys
+        value: "Ctrl+F"
+      - wait_ms: 500
+      - find:
+          type: Edit
+          name: "Find"
+        as: find_box
+        action: click
+      - as: find_box
+        action: set_text
+        value: "{{args.query}}"
+
+  zoom_in:
+    description: "Zoom in on the page"
+    steps:
+      - action: press_keys
+        value: "Ctrl+Plus"
+
+  zoom_out:
+    description: "Zoom out on the page"
+    steps:
+      - action: press_keys
+        value: "Ctrl+Minus"
+
+  zoom_reset:
+    description: "Reset zoom to default"
+    steps:
+      - action: press_keys
+        value: "Ctrl+0"

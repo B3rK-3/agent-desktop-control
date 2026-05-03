@@ -1,0 +1,169 @@
+name: explorer
+version: "1.0"
+description: "Windows File Explorer"
+
+match:
+  process: explorer
+  class_name: CabinetWClass
+
+tools:
+  get_current_path:
+    description: "Get the current folder path from the address bar"
+    query:
+      type: Edit
+      name: "Address Bar"
+      class_name: "TextBox"
+    fallback_query:
+      type: Edit
+      class_name: "TextBox"
+    select: first
+    map:
+      path: $value
+
+  list_files:
+    description: "List visible files and folders in the current view"
+    query:
+      type: ListItem
+      scope: descendants
+    select: all
+    map:
+      name: $name
+      type: $control_type
+      selected: $is_selected
+
+  get_selected_files:
+    description: "Get currently selected files or folders"
+    query:
+      type: ListItem
+      scope: descendants
+    select: all
+    map:
+      name: $name
+      type: $control_type
+      selected: $is_selected
+
+  navigate_to:
+    description: "Navigate to a folder path by typing in the address bar"
+    args:
+      - name: path
+        description: "Folder path to navigate to (e.g. C:\\Users or \\\\server\\share)"
+        required: true
+    steps:
+      - find:
+          type: Edit
+          name: "Address Bar"
+          class_name: "TextBox"
+        fallback:
+          type: Edit
+          class_name: "TextBox"
+        as: address_bar
+        action: click
+      - as: address_bar
+        action: set_text
+        value: "{{args.path}}"
+      - action: press_keys
+        value: "Enter"
+
+  go_back:
+    description: "Go back in navigation history"
+    steps:
+      - action: press_keys
+        value: "Alt+Left"
+
+  go_forward:
+    description: "Go forward in navigation history"
+    steps:
+      - action: press_keys
+        value: "Alt+Right"
+
+  go_up:
+    description: "Go up one folder level"
+    steps:
+      - action: press_keys
+        value: "Alt+Up"
+
+  new_folder:
+    description: "Create a new folder in the current directory"
+    steps:
+      - action: press_keys
+        value: "Ctrl+Shift+N"
+
+  rename:
+    description: "Rename the selected file or folder"
+    args:
+      - name: new_name
+        description: "New name for the file or folder"
+        required: true
+    steps:
+      - action: press_keys
+        value: "F2"
+      - wait_ms: 300
+      - action: press_keys
+        value: "Ctrl+A"
+      - action: press_keys
+        value: "{{args.new_name}}"
+      - action: press_keys
+        value: "Enter"
+
+  delete_selected:
+    description: "Delete the currently selected file or folder (moves to recycle bin)"
+    steps:
+      - action: press_keys
+        value: "Delete"
+
+  copy_selected:
+    description: "Copy selected items to clipboard"
+    steps:
+      - action: press_keys
+        value: "Ctrl+C"
+
+  paste:
+    description: "Paste items from clipboard into current folder"
+    steps:
+      - action: press_keys
+        value: "Ctrl+V"
+
+  select_all:
+    description: "Select all items in the current folder"
+    steps:
+      - action: press_keys
+        value: "Ctrl+A"
+
+  search:
+    description: "Search for files in the current folder"
+    args:
+      - name: query
+        description: "Search query"
+        required: true
+    steps:
+      - find:
+          type: Edit
+          name: "Search Box"
+        fallback:
+          type: Edit
+          name: "Search File Explorer"
+        as: search_box
+        action: click
+      - as: search_box
+        action: set_text
+        value: "{{args.query}}"
+      - action: press_keys
+        value: "Enter"
+
+  open_properties:
+    description: "Open properties dialog for the selected item"
+    steps:
+      - action: press_keys
+        value: "Alt+Enter"
+
+  refresh:
+    description: "Refresh the current folder view"
+    steps:
+      - action: press_keys
+        value: "F5"
+
+  toggle_navigation_pane:
+    description: "Show or hide the navigation pane"
+    steps:
+      - action: press_keys
+        value: "Ctrl+E"

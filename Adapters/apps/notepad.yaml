@@ -1,0 +1,187 @@
+name: notepad
+version: "1.0"
+description: "Windows Notepad (Windows 11)"
+
+match:
+  process: notepad
+
+tools:
+  get_text:
+    description: "Get all text content from the Notepad editor"
+    query:
+      type: Document
+      scope: descendants
+    select: first
+    map:
+      text: $value
+
+  set_text:
+    description: "Replace all text in Notepad with new content"
+    args:
+      - name: text
+        description: "Text content to write"
+        required: true
+    steps:
+      - find:
+          type: Document
+          scope: descendants
+        fallback:
+          type: Pane
+          class_name: NotepadTextBox
+        as: editor
+        action: click
+      - action: press_keys
+        value: Ctrl+A
+      - as: editor
+        action: set_text
+        value: "{{args.text}}"
+
+  type_text:
+    description: "Type text at the current cursor position (appends)"
+    args:
+      - name: text
+        description: "Text to type at cursor"
+        required: true
+    steps:
+      - find:
+          type: Document
+          scope: descendants
+        fallback:
+          type: Pane
+          class_name: NotepadTextBox
+        as: editor
+        action: click
+      - action: press_keys
+        value: "{{args.text}}"
+
+  select_all:
+    description: "Select all text in the editor"
+    steps:
+      - action: press_keys
+        value: "Ctrl+A"
+
+  new_file:
+    description: "Create a new blank document"
+    steps:
+      - action: press_keys
+        value: "Ctrl+N"
+
+  open_file:
+    description: "Open the file dialog to open a file"
+    steps:
+      - action: press_keys
+        value: "Ctrl+O"
+
+  save:
+    description: "Save the current file"
+    steps:
+      - action: press_keys
+        value: "Ctrl+S"
+
+  save_as:
+    description: "Open Save As dialog"
+    steps:
+      - action: press_keys
+        value: "Ctrl+Shift+S"
+
+  find:
+    description: "Open the Find dialog"
+    args:
+      - name: text
+        description: "Text to search for"
+        required: true
+    steps:
+      - action: press_keys
+        value: "Ctrl+F"
+      - wait_ms: 400
+      - find:
+          type: Edit
+          scope: descendants
+        as: find_input
+        action: click
+      - as: find_input
+        action: set_text
+        value: "{{args.text}}"
+
+  replace:
+    description: "Open the Replace dialog"
+    args:
+      - name: find_text
+        description: "Text to find"
+        required: true
+      - name: replace_text
+        description: "Text to replace with"
+        required: true
+    steps:
+      - action: press_keys
+        value: "Ctrl+H"
+      - wait_ms: 400
+      - find:
+          type: Edit
+          name: "Find what"
+          scope: descendants
+        fallback:
+          type: Edit
+          scope: descendants
+        as: find_input
+        action: click
+      - as: find_input
+        action: set_text
+        value: "{{args.find_text}}"
+      - find:
+          type: Edit
+          name: "Replace with"
+          scope: descendants
+        as: replace_input
+        action: click
+      - as: replace_input
+        action: set_text
+        value: "{{args.replace_text}}"
+
+  goto_line:
+    description: "Go to a specific line number"
+    args:
+      - name: line
+        description: "Line number to go to"
+        required: true
+    steps:
+      - action: press_keys
+        value: "Ctrl+G"
+      - wait_ms: 300
+      - find:
+          type: Edit
+          scope: descendants
+        as: line_input
+        action: click
+      - as: line_input
+        action: set_text
+        value: "{{args.line}}"
+      - action: press_keys
+        value: "Enter"
+
+  word_wrap:
+    description: "Toggle word wrap"
+    steps:
+      - action: press_keys
+        value: "Alt+V"
+      - wait_ms: 200
+      - action: press_keys
+        value: "W"
+
+  zoom_in:
+    description: "Zoom in (increase text size)"
+    steps:
+      - action: press_keys
+        value: "Ctrl+Plus"
+
+  zoom_out:
+    description: "Zoom out (decrease text size)"
+    steps:
+      - action: press_keys
+        value: "Ctrl+Minus"
+
+  zoom_reset:
+    description: "Reset zoom to default"
+    steps:
+      - action: press_keys
+        value: "Ctrl+0"

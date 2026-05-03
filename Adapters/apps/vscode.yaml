@@ -1,0 +1,437 @@
+name: vscode
+version: "1.0"
+description: "Visual Studio Code"
+
+match:
+  process: Code
+  class_name: Chrome_WidgetWin_1
+
+tools:
+  get_open_tabs:
+    description: "List all open editor tabs"
+    query:
+      type: TabItem
+      scope: descendants
+    select: all
+    map:
+      title: $name
+      selected: $is_selected
+
+  get_active_tab:
+    description: "Get the currently active editor tab"
+    query:
+      type: TabItem
+      scope: descendants
+    select: all
+    map:
+      title: $name
+      selected: $is_selected
+
+  get_file_explorer:
+    description: "Get the file explorer tree items"
+    query:
+      type: TreeItem
+      scope: descendants
+    select: all
+    map:
+      name: $name
+      automation_id: $automation_id
+
+  open_file:
+    description: "Open a file by typing its name in quick open"
+    args:
+      - name: filename
+        description: "Partial filename to search for"
+        required: true
+    steps:
+      - action: press_keys
+        value: Ctrl+P
+      - wait_ms: 400
+      - find:
+          type: Edit
+          class_name: monaco-inputbox
+        fallback:
+          type: Edit
+          class_name: input
+        as: quick_open_input
+        action: click
+      - as: quick_open_input
+        action: set_text
+        value: "{{args.filename}}"
+      - wait_ms: 300
+      - action: press_keys
+        value: Enter
+
+  command_palette:
+    description: "Open the command palette and execute a command"
+    args:
+      - name: command
+        description: "Command name to execute (e.g. 'Preferences: Open Settings')"
+        required: true
+    steps:
+      - action: press_keys
+        value: Ctrl+Shift+P
+      - wait_ms: 400
+      - find:
+          type: Edit
+          class_name: monaco-inputbox
+        fallback:
+          type: Edit
+          class_name: input
+        as: palette_input
+        action: click
+      - as: palette_input
+        action: set_text
+        value: "{{args.command}}"
+      - wait_ms: 300
+      - action: press_keys
+        value: Enter
+
+  quick_open:
+    description: "Open quick open to search for files"
+    args:
+      - name: query
+        description: "File name or path to search for"
+        required: true
+    steps:
+      - action: press_keys
+        value: Ctrl+P
+      - wait_ms: 400
+      - find:
+          type: Edit
+          class_name: monaco-inputbox
+        fallback:
+          type: Edit
+          class_name: input
+        as: quick_input
+        action: click
+      - as: quick_input
+        action: set_text
+        value: "{{args.query}}"
+
+  toggle_sidebar:
+    description: "Toggle the sidebar visibility"
+    steps:
+      - action: press_keys
+        value: Ctrl+B
+
+  toggle_panel:
+    description: "Toggle the bottom panel (terminal, output, etc.)"
+    steps:
+      - action: press_keys
+        value: Ctrl+J
+
+  open_terminal:
+    description: "Open an integrated terminal"
+    steps:
+      - action: press_keys
+        value: Ctrl+Shift+`
+
+  close_tab:
+    description: "Close the active editor tab"
+    steps:
+      - action: press_keys
+        value: Ctrl+W
+
+  new_file:
+    description: "Create a new untitled file"
+    steps:
+      - action: press_keys
+        value: Ctrl+N
+
+  open_file_dialog:
+    description: "Open the file open dialog"
+    steps:
+      - action: press_keys
+        value: Ctrl+O
+
+  save_file:
+    description: "Save the current file"
+    steps:
+      - action: press_keys
+        value: Ctrl+S
+
+  save_as:
+    description: "Save the current file with a new name"
+    steps:
+      - action: press_keys
+        value: Ctrl+Shift+S
+
+  find_in_file:
+    description: "Find text in the current file"
+    args:
+      - name: text
+        description: "Text to search for"
+        required: true
+    steps:
+      - action: press_keys
+        value: Ctrl+F
+      - wait_ms: 300
+      - find:
+          type: Edit
+          class_name: monaco-inputbox
+        fallback:
+          type: Edit
+          class_name: input
+        as: find_input
+        action: click
+      - as: find_input
+        action: set_text
+        value: "{{args.text}}"
+
+  replace_in_file:
+    description: "Find and replace text in the current file"
+    args:
+      - name: find_text
+        description: "Text to find"
+        required: true
+      - name: replace_text
+        description: "Text to replace with"
+        required: true
+    steps:
+      - action: press_keys
+        value: Ctrl+H
+      - wait_ms: 300
+      - find:
+          type: Edit
+          class_name: monaco-inputbox
+        fallback:
+          type: Edit
+          class_name: input
+        as: find_input
+        action: click
+      - as: find_input
+        action: set_text
+        value: "{{args.find_text}}"
+
+  go_to_line:
+    description: "Go to a specific line number"
+    args:
+      - name: line
+        description: "Line number to go to"
+        required: true
+    steps:
+      - action: press_keys
+        value: Ctrl+G
+      - wait_ms: 300
+      - find:
+          type: Edit
+          class_name: monaco-inputbox
+        fallback:
+          type: Edit
+          class_name: input
+        as: line_input
+        action: click
+      - as: line_input
+        action: set_text
+        value: "{{args.line}}"
+      - action: press_keys
+        value: Enter
+
+  toggle_zen_mode:
+    description: "Toggle zen mode (distraction-free editing)"
+    steps:
+      - action: press_keys
+        value: Ctrl+K
+      - action: press_keys
+        value: Z
+
+  toggle_word_wrap:
+    description: "Toggle word wrap in editor"
+    steps:
+      - action: press_keys
+        value: Alt+Z
+
+  zoom_in:
+    description: "Zoom in editor text"
+    steps:
+      - action: press_keys
+        value: Ctrl+Plus
+
+  zoom_out:
+    description: "Zoom out editor text"
+    steps:
+      - action: press_keys
+        value: Ctrl+Minus
+
+  zoom_reset:
+    description: "Reset editor zoom to default"
+    steps:
+      - action: press_keys
+        value: Ctrl+0
+
+  open_settings:
+    description: "Open VS Code settings"
+    steps:
+      - action: press_keys
+        value: Ctrl+,
+
+  open_keyboard_shortcuts:
+    description: "Open keyboard shortcuts settings"
+    steps:
+      - action: press_keys
+        value: Ctrl+K Ctrl+S
+
+  open_extensions:
+    description: "Open the extensions view"
+    steps:
+      - action: press_keys
+        value: Ctrl+Shift+X
+
+  open_explorer:
+    description: "Open the file explorer sidebar"
+    steps:
+      - action: press_keys
+        value: Ctrl+Shift+E
+
+  open_search:
+    description: "Open search sidebar"
+    steps:
+      - action: press_keys
+        value: Ctrl+Shift+F
+
+  open_source_control:
+    description: "Open source control sidebar"
+    steps:
+      - action: press_keys
+        value: Ctrl+Shift+G
+
+  comment_line:
+    description: "Toggle line comment"
+    steps:
+      - action: press_keys
+        value: Ctrl+/
+
+  format_document:
+    description: "Format the current document"
+    steps:
+      - action: press_keys
+        value: Shift+Alt+F
+
+  select_all:
+    description: "Select all content in current editor"
+    steps:
+      - action: press_keys
+        value: Ctrl+A
+
+  undo:
+    description: "Undo last action"
+    steps:
+      - action: press_keys
+        value: Ctrl+Z
+
+  redo:
+    description: "Redo last action"
+    steps:
+      - action: press_keys
+        value: Ctrl+Shift+Z
+
+  copy:
+    description: "Copy selected text"
+    steps:
+      - action: press_keys
+        value: Ctrl+C
+
+  paste:
+    description: "Paste from clipboard"
+    steps:
+      - action: press_keys
+        value: Ctrl+V
+
+  cut:
+    description: "Cut selected text"
+    steps:
+      - action: press_keys
+        value: Ctrl+X
+
+  indent:
+    description: "Indent selected lines"
+    steps:
+      - action: press_keys
+        value: Ctrl+]
+
+  unindent:
+    description: "Unindent selected lines"
+    steps:
+      - action: press_keys
+        value: Ctrl+[
+
+  move_line_up:
+    description: "Move current line up"
+    steps:
+      - action: press_keys
+        value: Alt+Up
+
+  move_line_down:
+    description: "Move current line down"
+    steps:
+      - action: press_keys
+        value: Alt+Down
+
+  duplicate_line:
+    description: "Duplicate current line below"
+    steps:
+      - action: press_keys
+        value: Shift+Alt+Down
+
+  delete_line:
+    description: "Delete the current line"
+    steps:
+      - action: press_keys
+        value: Ctrl+Shift+K
+
+  go_to_definition:
+    description: "Go to definition of symbol under cursor"
+    steps:
+      - action: press_keys
+        value: F12
+
+  peek_definition:
+    description: "Peek at definition"
+    steps:
+      - action: press_keys
+        value: Alt+F12
+
+  find_references:
+    description: "Find all references to symbol under cursor"
+    steps:
+      - action: press_keys
+        value: Shift+F12
+
+  rename_symbol:
+    description: "Rename all occurrences of symbol under cursor"
+    steps:
+      - action: press_keys
+        value: F2
+
+  rename_file:
+    description: "Rename the current file via explorer"
+    steps:
+      - action: press_keys
+        value: F2
+
+  close_editor:
+    description: "Close the current editor tab"
+    steps:
+      - action: press_keys
+        value: Ctrl+F4
+
+  close_window:
+    description: "Close the VS Code window"
+    steps:
+      - action: press_keys
+        value: Alt+F4
+
+  split_editor:
+    description: "Split the editor into two panes"
+    steps:
+      - action: press_keys
+        value: Ctrl+\
+
+  toggle_minimap:
+    description: "Toggle the code minimap"
+    steps:
+      - action: press_keys
+        value: Ctrl+B
+      - action: press_keys
+        value: B
